@@ -20,7 +20,13 @@ user_id = os.environ["USER_ID"]
 template_id = os.environ["TEMPLATE_ID"]
 
 # 获取天气信息使用到的key
+# key = "&key=c7a171525cda4c689a2abd796bbdbcfd"
+
+# 获取天气信息使用到的key
 key = "&key=c7a171525cda4c689a2abd796bbdbcfd"
+
+# 和风天气专属 API Host
+hf_host = "mc564ptju2.re.qweatherapi.com"
 
 # 测试数据
 # start_date = "2022-02-04"
@@ -65,16 +71,31 @@ def get_chinese_weekday():
 
 
 # 和风天气开发服务
-def get_hf_info():
-    # 1.获取地点
-    location_url = "https://geoapi.qweather.com/v2/city/lookup?location=" + city + key
-    location_res = requests.get(location_url).json()
-    location = location_res['location'][0]['id']
-    # 2.获取天气信息
-    weather_url = "https://devapi.qweather.com/v7/weather/now?location=" + location + key
-    weather_res = requests.get(weather_url).json()
-    return weather_res['now']['temp'], weather_res['now']['text'], weather_res['now']['windDir']
+# def get_hf_info():
+#     # 1.获取地点
+#     location_url = "https://geoapi.qweather.com/v2/city/lookup?location=" + city + key
+#     location_res = requests.get(location_url).json()
+#     location = location_res['location'][0]['id']
+#     # 2.获取天气信息
+#     weather_url = "https://devapi.qweather.com/v7/weather/now?location=" + location + key
+#     weather_res = requests.get(weather_url).json()
+#     return weather_res['now']['temp'], weather_res['now']['text'], weather_res['now']['windDir']
 
+
+# 和风天气开发服务
+def get_hf_info():
+    try:
+        # 1.获取地点（专属 Host 下路径为 /geo/v2/city/lookup）
+        location_url = f"https://{hf_host}/geo/v2/city/lookup?location={city}" + key
+        location_res = requests.get(location_url, timeout=10).json()
+        location = location_res['location'][0]['id']
+        # 2.获取天气信息（路径不变）
+        weather_url = f"https://{hf_host}/v7/weather/now?location={location}" + key
+        weather_res = requests.get(weather_url, timeout=10).json()
+        return weather_res['now']['temp'], weather_res['now']['text'], weather_res['now']['windDir']
+    except (requests.RequestException, KeyError, IndexError, ValueError) as e:
+        print(f"qweather fetch failed: {type(e).__name__}")
+        return "--", "未知", "--"
 
 # 通过生日计算星座
 def calculate_zodiac_sign():
